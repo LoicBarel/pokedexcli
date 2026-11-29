@@ -1,5 +1,8 @@
 package main
 
-func main(){
-	startRepl()
+func main() {
+	cfg := &config{
+		commands: getCommands(),
+	}
+	startRepl(cfg)
 }

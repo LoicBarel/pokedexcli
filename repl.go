@@ -8,10 +8,14 @@ import (
 	"strings"
 )
 
+type config struct {
+	commands map[string]cliCommand
+}
+
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -35,7 +39,7 @@ func cleanInput(text string) []string {
 	return words
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	var commandName string
 	reader := bufio.NewScanner(os.Stdin)
 	for {
@@ -52,9 +56,9 @@ func startRepl() {
 		}
 
 		commandName = words[0]
-		command, exist := getCommands()[commandName]
+		command, exist := cfg.commands[commandName]
 		if exist {
-			err := command.callback()
+			err := command.callback(cfg)
 			if err != nil {
 				fmt.Println("An error occurd : %v", err)
 			}
