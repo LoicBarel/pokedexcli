@@ -9,22 +9,29 @@ import (
 )
 
 type cliCommand struct {
-	name string
+	name        string
 	description string
-	callback func() error
+	callback    func() error
 }
 
-var commands = map[string]cliCommand{
-	"exit": {
-		name: "exit",
-		description: "Exit the Pokedex",
-		callback: commandExit,
-	},
+func getCommands() map[string]cliCommand {
+	return map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Help of the pokedex",
+			callback:    commandHelp,
+		},
+	}
 }
 
 func cleanInput(text string) []string {
 	ouput := strings.ToLower(text)
-	words := strings.Fields(ouput) 
+	words := strings.Fields(ouput)
 	return words
 }
 
@@ -42,16 +49,17 @@ func startRepl() {
 		words := cleanInput(reader.Text())
 		if len(words) == 0 {
 			continue
-		} 
-
-		commandName = words[0]
-		if len(words) == 1 {
-			if _, exist := commands[commandName]; exist {
-				commands[commandName].callback()
-			}
 		}
 
-		fmt.Println("Unknowned command :", commandName)
-
+		commandName = words[0]
+		command, exist := getCommands()[commandName]
+		if exist {
+			err := command.callback()
+			if err != nil {
+				fmt.Println("An error occurd : %v", err)
+			}
+		} else {
+			fmt.Println("Unknown command :", commandName)
+		}
 	}
 }
