@@ -7,7 +7,7 @@ import (
 func main() {
 	cfg := &config{
 		commands: getCommands(),
-		pokeapi:  pokeapi.newClient(10),
+		pokeapi:  pokeapi.newClient(10 * time.Second),
 	}
 	startRepl(cfg)
 }

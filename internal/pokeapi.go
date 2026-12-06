@@ -16,7 +16,7 @@ type pokeClient struct {
 func newClient(timeout time.Duration) pokeClient {
 	return pokeClient{
 		httpClient: http.Client{
-			Timeout: time.Second * timeout,
+			Timeout: timeout,
 		},
 	}
 }
