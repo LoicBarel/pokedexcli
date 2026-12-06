@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"internal/pokeapi"
 	"log"
 	"os"
 	"strings"
@@ -10,6 +11,9 @@ import (
 
 type config struct {
 	commands map[string]cliCommand
+	previous string
+	next     string
+	pokeapi  pokeClient
 }
 
 type cliCommand struct {
@@ -29,6 +33,16 @@ func getCommands() map[string]cliCommand {
 			name:        "help",
 			description: "Help of the pokedex",
 			callback:    commandHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "Get a list of locations",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Get a previous page of locations",
+			callback:    commandMapb,
 		},
 	}
 }
