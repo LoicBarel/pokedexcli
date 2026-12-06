@@ -3,7 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"internal/pokeapi"
+	"github.com/LoicBarel/pokedexcli/internal"
 	"log"
 	"os"
 	"strings"
@@ -13,7 +13,7 @@ type config struct {
 	commands map[string]cliCommand
 	previous string
 	next     string
-	pokeapi  pokeClient
+	pokeapi  pokeapi.pokeClient
 }
 
 type cliCommand struct {
