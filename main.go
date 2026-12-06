@@ -1,7 +1,8 @@
 package main
 
 import (
-	"github.com/LoicBarel/pokedexcli/internal"
+	"github.com/LoicBarel/pokedexcli/internal/pokeapi"
+	"time"
 )
 
 func main() {

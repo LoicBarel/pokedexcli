@@ -3,7 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"github.com/LoicBarel/pokedexcli/internal"
+	"github.com/LoicBarel/pokedexcli/internal/pokeapi"
 	"log"
 	"os"
 	"strings"
