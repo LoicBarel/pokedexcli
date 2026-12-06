@@ -13,7 +13,7 @@ type config struct {
 	commands map[string]cliCommand
 	previous string
 	next     string
-	pokeapi  pokeapi.pokeClient
+	pokeapi  pokeapi.PokeClient
 }
 
 type cliCommand struct {
