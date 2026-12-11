@@ -23,7 +23,7 @@ func commandMap(cfg *config) error {
 	}
 
 	fmt.Println(str)
-	fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
+	// fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
 	return nil
 }
 
@@ -47,6 +47,6 @@ func commandMapb(cfg *config) error {
 	}
 
 	fmt.Println(str)
-	fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
+	// fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
 	return nil
 }

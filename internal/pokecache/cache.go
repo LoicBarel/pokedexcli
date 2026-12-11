@@ -3,23 +3,23 @@ package pokecache
 import "fmt"
 
 type Cache struct {
-	data map[string][]byte
+	Data map[string][]byte
 }
 
 func NewCache() Cache {
 	return Cache{
-		data: make(map[string][]byte),
+		Data: make(map[string][]byte),
 	}
 }
 
 func (c *Cache) Add(key string, val []byte) {
-	c.data[key] = val
+	c.Data[key] = val
 }
 
 func (c *Cache) Get(key string) ([]byte, bool) {
-	if val := c.data[key]; val == nil {
+	if val := c.Data[key]; val == nil {
 		return nil, false
 	}
-	fmt.Println("data[key] = ", c.data[key])
-	return c.data[key], true
+	fmt.Println("data[key] = ", c.Data[key])
+	return c.Data[key], true
 }
