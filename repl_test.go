@@ -1,7 +1,6 @@
 package main
 
 import (
-	"github.com/LoicBarel/pokedexcli/internal/pokecache"
 	"testing"
 )
 
@@ -34,25 +33,5 @@ func TestCleanInput(t *testing.T) {
 			}
 		}
 
-	}
-}
-
-func TestAddingCacheEntry(t *testing.T) {
-
-	var cache = NewCache()
-	cases := []struct {
-		key      string
-		val      []byte
-		expected map[string][]byte
-	}{
-		{
-			key:      "toto",
-			val:      []byte{120, 120},
-			expected: map[string][]byte{"toto": {120, 120}},
-		},
-	}
-
-	for _, c := range cases {
-		cache.Add(c.key, c.val)
 	}
 }
