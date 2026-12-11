@@ -11,9 +11,9 @@ import (
 
 type config struct {
 	commands map[string]cliCommand
-	previous string
-	next     string
-	pokeapi  pokeapi.PokeClient
+	previous *string
+	next     *string
+	pokeapi  pokeapi.Client
 }
 
 type cliCommand struct {

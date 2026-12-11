@@ -9,12 +9,12 @@ const (
 	baseUrl = "https://pokeapi.co/api/v2"
 )
 
-type PokeClient struct {
+type Client struct {
 	httpClient http.Client
 }
 
-func NewClient(timeout time.Duration) PokeClient {
-	return PokeClient{
+func NewClient(timeout time.Duration) Client {
+	return Client{
 		httpClient: http.Client{
 			Timeout: timeout,
 		},

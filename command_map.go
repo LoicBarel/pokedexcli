@@ -1,75 +1,52 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
-	"log"
-	"net/http"
 )
 
-type locationAreas struct {
-	Count    int    `json:"count"`
-	Next     string `json:"next"`
-	Previous string `json:"previous"`
-	Results  []struct {
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	} `json:"results"`
-}
-
 func commandMap(cfg *config) error {
-	var baseUrl string = "https://pokeapi.co/api/v2/location-area/"
-	currentPage := locationAreas{}
-	if cfg.next != "" {
-		baseUrl = cfg.next
+	var page string
+	var str string
+
+	if cfg.next != nil {
+		page = *cfg.next
 	}
-	res, err := http.Get(baseUrl)
-	if err != nil {
-		log.Fatal(err)
+
+	LocationsList := cfg.pokeapi.GetLocations(page)
+	for _, location := range LocationsList.Results {
+		str += location.Name + "\n"
 	}
-	dat, err := io.ReadAll(res.Body)
-	res.Body.Close()
-	if err != nil {
-		log.Fatal(err)
+	cfg.next = LocationsList.Next
+	cfg.previous = LocationsList.Previous
+	if cfg.previous == nil {
+		str = "You are on the first page\n" + str
 	}
-	err = json.Unmarshal(dat, &currentPage)
-	if err != nil {
-		log.Fatal("Could not unmarshal data %v", err)
-	}
-	for _, value := range currentPage.Results {
-		fmt.Println(value.Name)
-	}
-	cfg.previous = currentPage.Previous
-	cfg.next = currentPage.Next
+
+	fmt.Println(str)
+	fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
 	return nil
 }
 
 func commandMapb(cfg *config) error {
-	var baseUrl string = "https://pokeapi.co/api/v2/location-area/"
-	previousPage := locationAreas{}
-	if cfg.previous != "" {
-		baseUrl = cfg.previous
-	} else {
-		fmt.Println("You are already on the first page")
+	var page string
+	var str string
+
+	if cfg.previous != nil {
+		page = *cfg.previous
 	}
-	res, err := http.Get(baseUrl)
-	if err != nil {
-		log.Fatal(err)
+
+	LocationsList := cfg.pokeapi.GetLocations(page)
+	for _, location := range LocationsList.Results {
+		str += location.Name + "\n"
 	}
-	dat, err := io.ReadAll(res.Body)
-	res.Body.Close()
-	if err != nil {
-		log.Fatal(err)
+
+	cfg.next = LocationsList.Next
+	cfg.previous = LocationsList.Previous
+	if cfg.next == nil {
+		str = "You are on the last page\n" + str
 	}
-	err = json.Unmarshal(dat, &previousPage)
-	if err != nil {
-		log.Fatal("Could not unmarshal data %v", err)
-	}
-	for _, value := range previousPage.Results {
-		fmt.Println(value.Name)
-	}
-	cfg.previous = previousPage.Previous
-	cfg.next = previousPage.Next
+
+	fmt.Println(str)
+	fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
 	return nil
 }
