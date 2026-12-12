@@ -14,8 +14,10 @@ func commandMap(cfg *config) error {
 	for _, location := range LocationsList.Results {
 		str += location.Name + "\n"
 	}
+
 	cfg.nextPage = LocationsList.Next
 	cfg.previousPage = LocationsList.Previous
+
 	if cfg.nextPage == nil {
 		str = "You are on the last page\n" + str
 	}
@@ -37,6 +39,7 @@ func commandMapb(cfg *config) error {
 
 	cfg.nextPage = LocationsList.Next
 	cfg.previousPage = LocationsList.Previous
+
 	if cfg.previousPage == nil {
 		str = "You are on the first page\n" + str
 	}

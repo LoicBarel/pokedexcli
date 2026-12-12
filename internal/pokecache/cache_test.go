@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-func TestAddingCacheEntry(t *testing.T) {
+func TestAddCacheEntry(t *testing.T) {
 
 	var cache = NewCache()
 	cases := []struct {
@@ -23,7 +23,7 @@ func TestAddingCacheEntry(t *testing.T) {
 			expected: map[string][]byte{"bisousbisous": {1, 10, 5}},
 		},
 		{
-			key:      "totoa",
+			key:      "toto",
 			val:      []byte{12, 12},
 			expected: map[string][]byte{"toto": {12, 12}},
 		},
@@ -45,4 +45,43 @@ func TestAddingCacheEntry(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestGetCacheEntry(t *testing.T) {
+
+	var cache = &Cache{
+		Data: map[string][]byte{
+			"toto": {120, 120},
+			"tota": {42, 89},
+		},
+	}
+	cases := []struct {
+		key      string
+		expected []byte
+	}{
+		{
+			key:      "toto",
+			expected: []byte{120, 120},
+		},
+		{
+			key:      "tota",
+			expected: []byte{42, 89},
+		},
+	}
+
+	for _, c := range cases {
+		bytes, exist := cache.Get(c.key)
+		if !exist {
+			t.Errorf("Key %s does not exist", c.key)
+		}
+		if len(bytes) != len(c.expected) {
+			t.Errorf("length does not match (%d vs %d)", len(bytes), len(c.expected))
+		}
+		for i, b := range bytes {
+			if b != c.expected[i] {
+				t.Errorf("byte %v does not match, expected : %v", b, c.expected[i])
+			}
+		}
+	}
+
 }
