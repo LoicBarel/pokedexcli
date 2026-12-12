@@ -10,10 +10,10 @@ import (
 )
 
 type config struct {
-	commands map[string]cliCommand
-	previous *string
-	next     *string
-	pokeapi  pokeapi.Client
+	commands     map[string]cliCommand
+	previousPage *string
+	nextPage     *string
+	pokeapi      pokeapi.Client
 }
 
 type cliCommand struct {

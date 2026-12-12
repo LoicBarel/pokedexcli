@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"io"
 
-	"log"
 	"net/http"
 )
 
@@ -18,25 +17,29 @@ type locationAreas struct {
 	} `json:"results"`
 }
 
-func (c *Client) GetLocations(page string) locationAreas {
-	var apiUrl = baseUrl + "/location-area/"
-	if len(page) > 0 {
-		apiUrl = page
+func (c *Client) GetLocations(page *string) (locationAreas, error) {
+	var url = baseUrl + "/location-area/"
+	if page != nil {
+		url = *page
 	}
+
 	locations := locationAreas{}
-	req, err := http.NewRequest("GET", apiUrl, nil)
+	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
-		log.Fatal(err)
+		return locationAreas{}, err
 	}
+
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		log.Fatal(err)
+		return locationAreas{}, err
 	}
+	defer resp.Body.Close()
+
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Fatal(err)
+		return locationAreas{}, err
 	}
 	json.Unmarshal(respBody, &locations)
 
-	return locations
+	return locations, nil
 }

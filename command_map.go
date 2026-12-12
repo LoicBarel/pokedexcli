@@ -5,48 +5,42 @@ import (
 )
 
 func commandMap(cfg *config) error {
-	var page string
 	var str string
 
-	if cfg.next != nil {
-		page = *cfg.next
+	LocationsList, err := cfg.pokeapi.GetLocations(cfg.nextPage)
+	if err != nil {
+		return err
 	}
-
-	LocationsList := cfg.pokeapi.GetLocations(page)
 	for _, location := range LocationsList.Results {
 		str += location.Name + "\n"
 	}
-	cfg.next = LocationsList.Next
-	cfg.previous = LocationsList.Previous
-	if cfg.previous == nil {
-		str = "You are on the first page\n" + str
-	}
-
-	fmt.Println(str)
-	// fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
-	return nil
-}
-
-func commandMapb(cfg *config) error {
-	var page string
-	var str string
-
-	if cfg.previous != nil {
-		page = *cfg.previous
-	}
-
-	LocationsList := cfg.pokeapi.GetLocations(page)
-	for _, location := range LocationsList.Results {
-		str += location.Name + "\n"
-	}
-
-	cfg.next = LocationsList.Next
-	cfg.previous = LocationsList.Previous
-	if cfg.next == nil {
+	cfg.nextPage = LocationsList.Next
+	cfg.previousPage = LocationsList.Previous
+	if cfg.nextPage == nil {
 		str = "You are on the last page\n" + str
 	}
 
 	fmt.Println(str)
-	// fmt.Printf("cfg.next = %s | cfg.previous = %s | page = %s\n", cfg.next, cfg.previous, page)
+	return nil
+}
+
+func commandMapb(cfg *config) error {
+	var str string
+
+	LocationsList, err := cfg.pokeapi.GetLocations(cfg.previousPage)
+	if err != nil {
+		return err
+	}
+	for _, location := range LocationsList.Results {
+		str += location.Name + "\n"
+	}
+
+	cfg.nextPage = LocationsList.Next
+	cfg.previousPage = LocationsList.Previous
+	if cfg.previousPage == nil {
+		str = "You are on the first page\n" + str
+	}
+
+	fmt.Println(str)
 	return nil
 }
