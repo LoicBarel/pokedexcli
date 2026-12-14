@@ -2,6 +2,7 @@ package pokecache
 
 import (
 	"testing"
+	"time"
 )
 
 func TestAddCacheEntry(t *testing.T) {
@@ -31,10 +32,10 @@ func TestAddCacheEntry(t *testing.T) {
 
 	for _, c := range cases {
 		cache.Add(c.key, c.val)
-		if exist := cache.Data[c.key]; exist == nil {
+		if exist := cache.cacheEntry[c.key].val; exist == nil {
 			t.Errorf("The key (%s) doesn't exist in Data map", c.key)
 		}
-		values := cache.Data[c.key]
+		values := cache.cacheEntry[c.key].val
 		expvalues := c.expected[c.key]
 		if len(values) != len(expvalues) {
 			t.Errorf("length does not match, have (%d) want (%d)", len(values), len(expvalues))
@@ -49,10 +50,16 @@ func TestAddCacheEntry(t *testing.T) {
 
 func TestGetCacheEntry(t *testing.T) {
 
-	var cache = &Cache{
-		Data: map[string][]byte{
-			"toto": {120, 120},
-			"tota": {42, 89},
+	var cache = Cache{
+		cacheEntry: map[string]cacheEntry{
+			"toto": {
+				createAt: time.Now(),
+				val:      []byte{120, 120},
+			},
+			"tota": {
+				createAt: time.Now(),
+				val:      []byte{42, 89},
+			},
 		},
 	}
 	cases := []struct {

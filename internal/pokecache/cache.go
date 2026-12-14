@@ -1,25 +1,37 @@
 package pokecache
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
 
 type Cache struct {
-	Data map[string][]byte
+	cacheEntry map[string]cacheEntry
+}
+
+type cacheEntry struct {
+	createAt time.Time
+	val      []byte
 }
 
 func NewCache() Cache {
 	return Cache{
-		Data: make(map[string][]byte),
+		cacheEntry: make(map[string]cacheEntry),
 	}
 }
 
 func (c *Cache) Add(key string, val []byte) {
-	c.Data[key] = val
+	c.cacheEntry[key] =
+		cacheEntry{
+			createAt: time.Now(),
+			val:      val,
+		}
 }
 
 func (c *Cache) Get(key string) ([]byte, bool) {
-	if val := c.Data[key]; val == nil {
+	if val := c.cacheEntry[key].val; val == nil {
 		return nil, false
 	}
-	fmt.Println("data[key] = ", c.Data[key])
-	return c.Data[key], true
+	fmt.Printf("val = %v, createAt = %v", c.cacheEntry[key].val, c.cacheEntry[key].createAt)
+	return c.cacheEntry[key].val, true
 }
