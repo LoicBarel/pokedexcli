@@ -92,3 +92,45 @@ func TestGetCacheEntry(t *testing.T) {
 	}
 
 }
+
+func TestReapLoop(t *testing.T) {
+
+	var cache = Cache{
+		age: 5 * time.Second,
+		cacheEntry: map[string]cacheEntry{
+			"toto": {
+				createAt: time.Now().Add(-1 * time.Second),
+				val:      []byte{120, 120},
+			},
+			"tota": {
+				createAt: time.Now(),
+				val:      []byte{42, 89},
+			},
+		},
+	}
+	cases := []struct {
+		expectedRecords map[string]cacheEntry
+	}{
+		{
+			expectedRecords: map[string]cacheEntry{
+				"tota": {
+					createAt: time.Now(),
+					val:      []byte{42, 89},
+				},
+			},
+		},
+	}
+
+	for _, c := range cases {
+		cache.ReapLoop()
+		actualRecords := cache.cacheEntry
+		if len(actualRecords) != len(c.expectedRecords) {
+			t.Errorf("length %v (actualRecords) does not match %v (expectedRecords)", len(actualRecords), len(c.expectedRecords))
+		}
+		for i, _ := range actualRecords {
+			if _, ok := c.expectedRecords[i]; !ok {
+				t.Errorf("key %v does not exist in expectedRecords", i)
+			}
+		}
+	}
+}
