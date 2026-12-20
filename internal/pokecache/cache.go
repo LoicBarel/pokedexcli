@@ -9,6 +9,7 @@ import (
 type Cache struct {
 	mu         sync.RWMutex
 	cacheEntry map[string]cacheEntry
+	age        time.Duration
 }
 
 type cacheEntry struct {
@@ -19,6 +20,7 @@ type cacheEntry struct {
 func NewCache() Cache {
 	return Cache{
 		cacheEntry: make(map[string]cacheEntry),
+		age:        5 * time.Second,
 	}
 }
 
@@ -40,4 +42,30 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 	}
 	fmt.Printf("val = %v, createAt = %v", c.cacheEntry[key].val, c.cacheEntry[key].createAt)
 	return c.cacheEntry[key].val, true
+}
+
+func (c *Cache) ReapLoop() {
+	ticker := time.NewTicker(c.age)
+	quit := make(chan struct{})
+
+	for {
+		select {
+		case now := <-ticker.C:
+			for index, value := range c.cacheEntry {
+				fmt.Printf("\n\nindex: %v\n", index)
+				fmt.Printf("now: %v\n", now)
+				recordDate := value.createAt
+				fmt.Printf("recordDate: %v\n", recordDate)
+				diff := now.Sub(recordDate)
+				fmt.Printf("diff: %v\n", diff)
+				if diff > c.age {
+					delete(c.cacheEntry, index)
+					fmt.Printf("cacheEntry: %v", c.cacheEntry)
+					return
+				}
+			}
+		case <-quit:
+			return
+		}
+	}
 }
