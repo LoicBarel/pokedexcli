@@ -2,10 +2,12 @@ package pokecache
 
 import (
 	"fmt"
+	"sync"
 	"time"
 )
 
 type Cache struct {
+	mu         sync.RWMutex
 	cacheEntry map[string]cacheEntry
 }
 
@@ -21,6 +23,8 @@ func NewCache() Cache {
 }
 
 func (c *Cache) Add(key string, val []byte) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	c.cacheEntry[key] =
 		cacheEntry{
 			createAt: time.Now(),
@@ -29,6 +33,8 @@ func (c *Cache) Add(key string, val []byte) {
 }
 
 func (c *Cache) Get(key string) ([]byte, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	if val := c.cacheEntry[key].val; val == nil {
 		return nil, false
 	}
