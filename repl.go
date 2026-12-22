@@ -3,10 +3,12 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"github.com/LoicBarel/pokedexcli/internal/pokeapi"
 	"log"
 	"os"
 	"strings"
+
+	"github.com/LoicBarel/pokedexcli/internal/pokeapi"
+	"github.com/LoicBarel/pokedexcli/internal/pokecache"
 )
 
 type config struct {
@@ -14,6 +16,7 @@ type config struct {
 	previousPage *string
 	nextPage     *string
 	pokeapi      pokeapi.Client
+	pokecache    pokecache.Cache
 }
 
 type cliCommand struct {
@@ -54,6 +57,9 @@ func cleanInput(text string) []string {
 }
 
 func startRepl(cfg *config) {
+	cache := &cfg.pokecache
+	go cache.ReapLoop()
+
 	var commandName string
 	reader := bufio.NewScanner(os.Stdin)
 	for {
