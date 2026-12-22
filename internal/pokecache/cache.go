@@ -7,9 +7,9 @@ import (
 )
 
 type Cache struct {
-	mu         sync.RWMutex
-	cacheEntry map[string]cacheEntry
-	age        time.Duration
+	mu              sync.RWMutex
+	cacheEntry      map[string]cacheEntry
+	retentionPeriod time.Duration
 }
 
 type cacheEntry struct {
@@ -19,8 +19,8 @@ type cacheEntry struct {
 
 func NewCache() Cache {
 	return Cache{
-		cacheEntry: make(map[string]cacheEntry),
-		age:        5 * time.Second,
+		cacheEntry:      make(map[string]cacheEntry),
+		retentionPeriod: 5 * time.Second,
 	}
 }
 
@@ -45,7 +45,7 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 }
 
 func (c *Cache) ReapLoop() {
-	ticker := time.NewTicker(c.age)
+	ticker := time.NewTicker(c.retentionPeriod)
 	quit := make(chan struct{})
 
 	for {
@@ -58,12 +58,12 @@ func (c *Cache) ReapLoop() {
 				fmt.Printf("recordDate: %v\n", recordDate)
 				diff := now.Sub(recordDate)
 				fmt.Printf("diff: %v\n", diff)
-				if diff > c.age {
+				if diff > c.retentionPeriod {
 					delete(c.cacheEntry, index)
 					fmt.Printf("cacheEntry: %v", c.cacheEntry)
-					return
 				}
 			}
+			return
 		case <-quit:
 			return
 		}
