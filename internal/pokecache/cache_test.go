@@ -95,16 +95,31 @@ func TestGetCacheEntry(t *testing.T) {
 
 func TestReapLoop(t *testing.T) {
 
-	var cache = Cache{
-		age: 5 * time.Second,
-		cacheEntry: map[string]cacheEntry{
-			"toto": {
-				createAt: time.Now().Add(-1 * time.Second),
-				val:      []byte{120, 120},
+	var cache = map[int]*Cache{
+		0: {
+			age: 5 * time.Second,
+			cacheEntry: map[string]cacheEntry{
+				"toto": {
+					createAt: time.Now().Add(0 * time.Second),
+					val:      []byte{120, 120},
+				},
+				"tota": {
+					createAt: time.Now(),
+					val:      []byte{42, 89},
+				},
 			},
-			"tota": {
-				createAt: time.Now(),
-				val:      []byte{42, 89},
+		},
+		1: {
+			age: 5 * time.Second,
+			cacheEntry: map[string]cacheEntry{
+				"tata": {
+					createAt: time.Now().Add(6 * time.Second),
+					val:      []byte{120, 120},
+				},
+				"titi": {
+					createAt: time.Now(),
+					val:      []byte{42, 89},
+				},
 			},
 		},
 	}
@@ -112,18 +127,22 @@ func TestReapLoop(t *testing.T) {
 		expectedRecords map[string]cacheEntry
 	}{
 		{
+			expectedRecords: map[string]cacheEntry{},
+		},
+		{
 			expectedRecords: map[string]cacheEntry{
-				"tota": {
-					createAt: time.Now(),
-					val:      []byte{42, 89},
+				"tata": {
+					createAt: time.Now().Add(6 * time.Second),
+					val:      []byte{120, 120},
 				},
 			},
 		},
 	}
 
-	for _, c := range cases {
-		cache.ReapLoop()
-		actualRecords := cache.cacheEntry
+	for ci, c := range cases {
+		ptr := cache[ci]
+		ptr.ReapLoop()
+		actualRecords := ptr.cacheEntry
 		if len(actualRecords) != len(c.expectedRecords) {
 			t.Errorf("length %v (actualRecords) does not match %v (expectedRecords)", len(actualRecords), len(c.expectedRecords))
 		}
